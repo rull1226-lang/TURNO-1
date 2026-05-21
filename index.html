@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Turno 1">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1f38">
+<title>Turno 1 — Dotación</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{
+    --navy:#0f1f38; --navy2:#1a2e4a; --blue:#1e5fa8; --lblue:#d0e8ff;
+    --green:#1a4a2e; --lgreen:#c6efce; --dgreen:#2e7d4f;
+    --yellow:#fff4c2; --orange:#b85c00; --lorange:#fff0d0;
+    --red:#a00000; --lred:#ffe0e0; --grey:#f4f6f9; --dgrey:#5a6b80;
+    --border:#d4dde8; --wapp:#25d366;
+    --em:#1a4a2e; --em-l:#d4edda; --bc:#1a2e4a; --bc-l:#cfe0f5; --bb:#1e5fa8; --bb-l:#ddeeff;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif;background:#e8eef6;min-height:100vh;color:#15233c;padding-bottom:env(safe-area-inset-bottom)}
+  header{background:linear-gradient(135deg,#0f1f38,#1e3a5f);color:#fff;padding:max(16px,env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;gap:13px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+  .h-icon{font-size:30px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+  .h-title{font-size:19px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;line-height:1}
+  .h-sub{font-size:10.5px;opacity:.65;letter-spacing:1.5px;text-transform:uppercase;margin-top:3px}
+  .tabs{display:flex;background:var(--navy);position:sticky;top:0;z-index:99}
+  .tab{flex:1;padding:12px 4px;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,.5);cursor:pointer;border-bottom:3px solid transparent;transition:all .2s}
+  .tab.active{color:#fff;border-bottom-color:#4da6ff;background:rgba(255,255,255,.05)}
+  .page{display:none;padding:14px;max-width:780px;margin:0 auto}
+  .page.active{display:block;animation:fade .25s}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(20,40,80,.1);margin-bottom:15px;overflow:hidden}
+  .card-hdr{background:var(--navy);color:#fff;padding:11px 15px;font-size:11.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+  .date-row{padding:13px 15px;background:var(--lblue);display:flex;align-items:center;gap:12px}
+  .date-row label{font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.5px}
+  .date-row input{font-size:15px;font-weight:700;padding:8px 12px;border:2px solid var(--blue);border-radius:9px;outline:none;font-family:inherit;color:var(--navy);background:#fff;flex:1;max-width:180px}
+  table{width:100%;border-collapse:collapse}
+  th{background:var(--blue);color:#fff;font-size:10px;font-weight:700;padding:9px 8px;letter-spacing:.5px;text-align:center}
+  th:nth-child(2){text-align:left}
+  .pers-row{border-bottom:1px solid var(--border);transition:background .15s}
+  .pers-row.absent{background:#fff8f8}
+  .pers-row.absent .nm{color:#bbb;text-decoration:line-through}
+  .strip{width:6px}
+  .strip.em{background:var(--em)} .strip.bc{background:var(--bc)} .strip.bb{background:var(--bb)}
+  .nm{padding:11px 12px;font-weight:700;font-size:14px;color:var(--navy)}
+  .ct{padding:8px;text-align:center}
+  .badge{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.5px;padding:3px 7px;border-radius:5px;color:#fff}
+  .badge.em{background:var(--em)} .badge.bc{background:var(--bc)} .badge.bb{background:var(--bb)}
+  .pl{padding:8px;text-align:center;font-size:11px;color:var(--dgrey);font-family:ui-monospace,monospace}
+  .tg-cell{padding:8px 12px;text-align:center}
+  .toggle-wrap{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none}
+  .toggle{width:50px;height:28px;border-radius:28px;background:var(--lred);border:2px solid #d0a0a0;position:relative;transition:all .2s;flex-shrink:0}
+  .toggle::before{content:'';position:absolute;width:20px;height:20px;top:2px;left:2px;background:var(--red);border-radius:50%;transition:left .22s cubic-bezier(.4,1.6,.5,1)}
+  .toggle.on{background:var(--lgreen);border-color:#80b880}
+  .toggle.on::before{background:var(--green);left:26px}
+  .tg-lbl{font-size:11.5px;font-weight:800;width:24px;text-align:left}
+  .tg-lbl.si{color:var(--green)} .tg-lbl.no{color:var(--red)}
+  .btn{display:block;width:100%;padding:15px;border:none;border-radius:12px;font-size:14px;font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:transform .1s,box-shadow .2s}
+  .btn:active{transform:scale(.98)}
+  .btn-calc{background:linear-gradient(135deg,#1e5fa8,#2878c8);color:#fff;box-shadow:0 4px 16px rgba(30,95,180,.35);margin-bottom:15px}
+  .col-hdr{display:flex;background:#eef2f7;border-bottom:1px solid var(--border);padding:7px 0}
+  .col-hdr div{font-size:9px;font-weight:700;color:var(--dgrey);letter-spacing:.4px}
+  .ch-pos{width:62px;text-align:center} .ch-asg{flex:1;padding:0 13px} .ch-man{width:152px;padding:0 8px;color:var(--orange)}
+  .arow{display:flex;align-items:stretch;border-bottom:1px solid #e7edf4;min-height:58px}
+  .apos{width:62px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:900;letter-spacing:.5px}
+  .apos.em{background:var(--em)} .apos.bc{background:var(--bc)} .apos.bb{background:var(--bb)}
+  .adesc{flex:1;padding:8px 13px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+  .adesc .lbl{font-size:9.5px;color:var(--dgrey);letter-spacing:.3px}
+  .adesc .who{font-size:15px;font-weight:800;color:var(--navy)}
+  .adesc .who.empty{color:#c0c0c0;font-style:italic}
+  .adesc .who.manual{color:var(--orange)}
+  .adesc .who.ext{color:var(--orange)}
+  .adesc .pct{font-size:10.5px;color:var(--dgrey);font-family:ui-monospace,monospace}
+  .aman{width:152px;flex-shrink:0;padding:9px 8px;display:flex;align-items:center}
+  .aman select{width:100%;font-size:11.5px;padding:7px 5px;border:1.5px solid var(--border);border-radius:7px;outline:none;font-family:inherit;background:#fff;color:var(--navy);cursor:pointer}
+  .aman select.has{border-color:var(--orange);background:var(--lorange);color:var(--orange);font-weight:700}
+  .warn{background:#fff8e0;color:#7a5a00;border-left:4px solid var(--orange);padding:9px 13px;font-size:12px;font-weight:600}
+  .foot-tip{padding:9px 14px;background:var(--grey);font-size:10px;color:var(--dgrey);font-style:italic;border-top:1px solid var(--border);line-height:1.5}
+  .btns-row{display:flex;gap:11px;padding:14px;flex-wrap:wrap}
+  .btn-wapp{flex:1 1 auto;min-width:150px;background:linear-gradient(135deg,#25d366,#1eb858);color:#fff;box-shadow:0 4px 16px rgba(37,211,102,.35);display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;padding:14px}
+  .btn-save{flex:1 1 auto;min-width:150px;background:linear-gradient(135deg,#1a4a2e,#2a6b44);color:#fff;box-shadow:0 4px 16px rgba(26,74,46,.35);display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;padding:14px}
+  .foot-info{padding:0 14px 13px;font-size:11px;color:var(--dgrey);font-style:italic;text-align:center}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .stab,.htab{font-size:11px;min-width:680px}
+  .stab th,.htab th{padding:7px 5px;font-size:9px;border-right:1px solid rgba(255,255,255,.12);white-space:nowrap}
+  .stab td,.htab td{padding:7px 5px;text-align:center;border-bottom:1px solid var(--border);border-right:1px solid var(--border);white-space:nowrap;font-size:10.5px}
+  .stab tr:nth-child(even) td,.htab tr:nth-child(even) td{background:#f8fafd}
+  .stab .nm-s{text-align:left;font-weight:700;padding-left:12px}
+  .pct-b{font-family:ui-monospace,monospace;font-size:10px;font-weight:700;border-radius:5px;padding:2px 6px;display:inline-block}
+  .ph{background:var(--lgreen);color:var(--green)} .pm{background:#fff3cd;color:#7a6000} .pl{background:#eef0f3;color:var(--dgrey)} .pz{color:#ccc}
+  .hdate{font-family:ui-monospace,monospace;font-weight:600;color:var(--navy);background:var(--lblue)!important}
+  .c-em{background:var(--em-l)!important;color:var(--em);font-weight:600}
+  .c-bc{background:var(--bc-l)!important;color:var(--bc);font-weight:600}
+  .c-bb{background:var(--bb-l)!important;color:var(--bb);font-weight:600}
+  .c-empty{color:#ccc;font-style:italic} .c-ext{background:var(--lorange)!important;color:var(--orange);font-style:italic}
+  .del-btn{background:transparent;border:none;color:var(--red);cursor:pointer;font-size:17px;padding:2px 7px;line-height:1}
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);padding:15px 24px;border-radius:13px;font-size:14px;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.3);z-index:1000;max-width:90%;text-align:center;animation:tin .3s}
+  @keyframes tin{from{opacity:0;transform:translate(-50%,22px)}to{opacity:1;transform:translate(-50%,0)}}
+  .toast.green{background:var(--wapp);color:#fff} .toast.save{background:var(--green);color:#fff}
+  .reset-btn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:7px;padding:5px 11px;font-size:10px;font-weight:700;cursor:pointer;text-transform:uppercase}
+  .empty-msg{padding:32px;text-align:center;color:var(--dgrey);font-size:12px;font-style:italic}
+  .save-status{font-size:10px;opacity:.55;letter-spacing:.5px;margin-left:auto;font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="h-icon">🚒</span>
+  <div>
+    <div class="h-title">Turno 1 — Dotación</div>
+    <div class="h-sub" id="hsub">Servicio de Bomberos</div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="guardia">📋 Guardia</div>
+  <div class="tab" data-tab="stats">📊 Estadísticas</div>
+  <div class="tab" data-tab="hist">🗂 Historial</div>
+</div>
+
+<div class="page active" id="p-guardia">
+  <div class="card">
+    <div class="card-hdr">📅 Fecha de la guardia</div>
+    <div class="date-row">
+      <label>Fecha</label>
+      <input type="text" id="fecha" placeholder="DD/MM/AAAA" inputmode="numeric">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr">👤 Paso 1 — ¿Quién viene hoy?</div>
+    <table><thead><tr><th style="width:6px"></th><th>Nombre</th><th>Cat.</th><th>Placa</th><th>¿Viene?</th></tr></thead>
+    <tbody id="pers-body"></tbody></table>
+  </div>
+  <button class="btn btn-calc" id="btn-calc">⚙ Calcular asignación</button>
+  <div class="card" id="card-asg" style="display:none">
+    <div class="card-hdr">🔥 Paso 2 — Asignación de puestos</div>
+    <div id="warns"></div>
+    <div class="col-hdr"><div class="ch-pos">PUESTO</div><div class="ch-asg">ASIGNADO</div><div class="ch-man">CAMBIO MANUAL</div></div>
+    <div id="asg-grid"></div>
+    <div class="foot-tip">💡 Asignación de arriba a abajo, sin repetir el puesto de la guardia anterior, y sin repetir persona. Los puestos sin personal del turno quedan como EXTERNO*. Reglas: BC va a BC o BB · BB solo a BB · Emisora prioriza Quino, y si falta la cubre cualquiera.</div>
+    <div class="btns-row">
+      <button class="btn btn-wapp" id="btn-wapp"><span style="font-size:17px">📋</span> Copiar WhatsApp</button>
+      <button class="btn btn-save" id="btn-save"><span style="font-size:17px">💾</span> Guardar guardia</button>
+    </div>
+    <div class="foot-info">Al guardar, la guardia se añade al historial y los contadores se actualizan. Todo queda guardado en este dispositivo.</div>
+  </div>
+</div>
+
+<div class="page" id="p-stats">
+  <div class="card">
+    <div class="card-hdr"><span>📊 Contadores y % por puesto</span><button class="reset-btn" id="btn-reset">↺ Reset</button></div>
+    <div class="scroll"><table class="stab" id="stab"></table></div>
+  </div>
+</div>
+
+<div class="page" id="p-hist">
+  <div class="card">
+    <div class="card-hdr"><span>🗂 Historial (<span id="hcount">0</span> guardias)</span></div>
+    <div class="scroll"><table class="htab" id="htab"></table></div>
+    <div class="empty-msg" id="hempty" style="display:none">No hay guardias guardadas</div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY='turno1_v1';
+const SLOTS=['em','bc1','bc2','bc3','bb1','bb2','bb3','bb4','bb5'];
+const POS_ORDER=['BC1','BB1','BB2','BB3','BC2','BB4','BC3','BB5'];
+const POS_CAT={BC1:'BC',BB1:'BB',BB2:'BB',BB3:'BB',BC2:'BC',BB4:'BB',BC3:'BC',BB5:'BB'};
+const POS_DESC={BC1:'Bombero Conductor — Vehículo 1',BB1:'Bombero — Vehículo 1',BB2:'Bombero — Vehículo 1',BB3:'Bombero — Vehículo 1',BC2:'Bombero Conductor — Vehículo 2',BB4:'Bombero — Vehículo 2',BC3:'Bombero Conductor — Vehículo 3',BB5:'Bombero — Vehículo 3'};
+const HIST_SLOT_FROM_POS={EMISORA:'em',BC1:'bc1',BB1:'bb1',BB2:'bb2',BB3:'bb3',BC2:'bc2',BB4:'bb4',BC3:'bc3',BB5:'bb5'};
+
+const PERSONAL_BASE=[
+  {id:1,name:'QUINO',cat:'EM',placa:596},
+  {id:2,name:'ERNESTO',cat:'BB',placa:965},
+  {id:3,name:'DANI N.',cat:'BB',placa:1389},
+  {id:4,name:'DANI M.',cat:'BC',placa:1106},
+  {id:5,name:'AGUS',cat:'BC',placa:1205},
+  {id:6,name:'LUISPA',cat:'BC',placa:1209},
+  {id:7,name:'HECTOR',cat:'BC',placa:1275},
+  {id:8,name:'DANI F.',cat:'BC',placa:1977},
+  {id:9,name:'CARLOS',cat:'BC',placa:'BC'},
+];
+
+const HISTORIAL_INIT=[
+  {fecha:"05/01/2026",g:1,em:"QUINO",bc1:"DANI M.",bb1:"DANI F.",bb2:"DANI N.",bb3:"HECTOR",bc2:"AGUS",bb4:"ERNESTO",bc3:"CARLOS",bb5:""},
+  {fecha:"11/01/2026",g:2,em:"QUINO",bc1:"HECTOR",bb1:"DANI M.",bb2:"CARLOS",bb3:"DANI N.",bc2:"DANI F.",bb4:"",bc3:"",bb5:""},
+  {fecha:"17/01/2026",g:3,em:"QUINO",bc1:"AGUS",bb1:"ERNESTO",bb2:"HECTOR",bb3:"LUISPA",bc2:"DANI M.",bb4:"DANI N.",bc3:"",bb5:""},
+  {fecha:"23/01/2026",g:4,em:"QUINO",bc1:"CARLOS",bb1:"DANI N.",bb2:"DANI F.",bb3:"AGUS",bc2:"HECTOR",bb4:"DANI M.",bc3:"LUISPA",bb5:"ERNESTO"},
+  {fecha:"04/02/2026",g:5,em:"QUINO",bc1:"DANI M.",bb1:"CARLOS",bb2:"LUISPA",bb3:"DANI F.",bc2:"HECTOR",bb4:"AGUS",bc3:"DAVID*",bb5:"ERNESTO"},
+  {fecha:"10/02/2026",g:6,em:"QUINO",bc1:"DANI F.",bb1:"AGUS",bb2:"ERNESTO",bb3:"CARLOS",bc2:"LUISPA",bb4:"HECTOR",bc3:"DANI M.",bb5:"DANI N."},
+  {fecha:"16/02/2026",g:7,em:"QUINO",bc1:"HECTOR",bb1:"LUISPA",bb2:"DANI F.",bb3:"DANI N.",bc2:"AGUS",bb4:"DANI M.",bc3:"",bb5:""},
+  {fecha:"22/02/2026",g:8,em:"QUINO",bc1:"CARLOS",bb1:"DANI M.",bb2:"DANI F.",bb3:"ERNESTO",bc2:"LUISPA",bb4:"HECTOR",bc3:"",bb5:""},
+  {fecha:"28/02/2026",g:9,em:"QUINO",bc1:"AGUS",bb1:"HECTOR",bb2:"DANI N.",bb3:"CARLOS",bc2:"LUISPA",bb4:"",bc3:"",bb5:""},
+  {fecha:"06/03/2026",g:10,em:"QUINO",bc1:"DANI M.",bb1:"DANI N.",bb2:"CARLOS",bb3:"HECTOR",bc2:"",bb4:"DANI F.",bc3:"AGUS",bb5:""},
+  {fecha:"12/03/2026",g:11,em:"QUINO",bc1:"LUISPA",bb1:"DANI F.",bb2:"AGUS",bb3:"DANI M.",bc2:"CARLOS",bb4:"DANI N.",bc3:"HECTOR",bb5:""},
+  {fecha:"18/03/2026",g:12,em:"QUINO",bc1:"CARLOS",bb1:"HECTOR",bb2:"DANI M.",bb3:"LUISPA",bc2:"",bb4:"",bc3:"",bb5:""},
+  {fecha:"24/03/2026",g:13,em:"QUINO",bc1:"AGUS",bb1:"LUISPA",bb2:"HECTOR",bb3:"DANI N.",bc2:"DANI F.",bb4:"CARLOS",bc3:"",bb5:""},
+  {fecha:"30/03/2026",g:14,em:"QUINO",bc1:"DANI F.",bb1:"DANI N.",bb2:"AGUS",bb3:"",bc2:"",bb4:"",bc3:"",bb5:""},
+  {fecha:"05/04/2026",g:15,em:"QUINO",bc1:"CARLOS",bb1:"DANI M.",bb2:"LUISPA",bb3:"DANI F.",bc2:"",bb4:"DANI N.",bc3:"",bb5:"HECTOR"},
+  {fecha:"11/04/2026",g:16,em:"QUINO",bc1:"LUISPA",bb1:"HECTOR",bb2:"DANI N.",bb3:"DANI F.",bc2:"DANI M.",bb4:"",bc3:"",bb5:""},
+  {fecha:"17/04/2026",g:17,em:"QUINO",bc1:"HECTOR",bb1:"AGUS",bb2:"DANI N.",bb3:"",bc2:"LUISPA",bb4:"DANI M.",bc3:"",bb5:""},
+  {fecha:"23/04/2026",g:18,em:"QUINO",bc1:"AGUS",bb1:"CARLOS",bb2:"HECTOR",bb3:"LUISPA",bc2:"",bb4:"",bc3:"",bb5:""},
+  {fecha:"29/04/2026",g:19,em:"QUINO",bc1:"LUISPA",bb1:"AGUS",bb2:"",bb3:"CARLOS",bc2:"DANI M.",bb4:"",bc3:"",bb5:""},
+  {fecha:"05/05/2026",g:20,em:"QUINO",bc1:"DANI F.",bb1:"HECTOR",bb2:"AGUS",bb3:"DANI M.",bc2:"CARLOS",bb4:"LUISPA",bc3:"EXTERNO*",bb5:"EXTERNO*"},
+  {fecha:"11/05/2026",g:21,em:"QUINO",bc1:"HECTOR",bb1:"LUISPA",bb2:"DANI N.",bb3:"EXTERNO*",bc2:"EXTERNO*",bb4:"EXTERNO*",bc3:"EXTERNO*",bb5:"EXTERNO*"},
+  {fecha:"16/05/2026",g:22,em:"QUINO",bc1:"DANI F.",bb1:"CARLOS",bb2:"HECTOR",bb3:"AGUS",bc2:"EXTERNO*",bb4:"EXTERNO*",bc3:"EXTERNO*",bb5:"EXTERNO*"},
+];
+
+const C={EM:'#1a4a2e',BC:'#1a2e4a',BB:'#1e5fa8'};
+const CL={EM:'#d4edda',BC:'#cfe0f5',BB:'#ddeeff'};
+const CLABEL={EM:'EMISORISTA',BC:'B. COND.',BB:'BOMBERO'};
+
+let historial=[],present={},assignment=null,manuals={};
+
+function load(){try{const r=localStorage.getItem(STORAGE_KEY);if(r){const p=JSON.parse(r);if(Array.isArray(p))return p;}}catch(e){}return JSON.parse(JSON.stringify(HISTORIAL_INIT));}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(historial));setSaveStatus();}catch(e){alert('No se pudo guardar. El almacenamiento puede estar lleno o bloqueado.');}}
+function setSaveStatus(){}
+
+historial=load();
+
+function computePersonal(){
+  const pers=PERSONAL_BASE.map(p=>{const x={...p};SLOTS.forEach(s=>x[s]=0);return x;});
+  const by={};pers.forEach(p=>by[p.name]=p);
+  historial.forEach(h=>{SLOTS.forEach(s=>{const n=h[s];if(n&&by[n])by[n][s]++;});});
+  return pers;
+}
+function pctAt(p,slot){let t=0;SLOTS.forEach(s=>t+=p[s]);t+=.001;return p[slot]/t;}
+
+// Puesto que cada persona hizo en la última guardia (la de mayor g)
+function lastGuardPositions(){
+  if(historial.length===0)return {};
+  let last=historial[0];
+  historial.forEach(h=>{if((h.g||0)>(last.g||0))last=h;});
+  const map={}; // name -> slot (em,bc1,...)
+  SLOTS.forEach(slot=>{const n=last[slot];if(n&&!n.endsWith('*'))map[n]=slot;});
+  return map;
+}
+
+function calcAssign(presentList){
+  const result={};POS_ORDER.forEach(p=>result[p]=null);
+  const warnings=[];let emName='';
+  const lastPos=lastGuardPositions();
+
+  let emPool=presentList.filter(p=>p.cat==='EM');
+  let bbPool=presentList.filter(p=>p.cat==='BB');
+  let bcPool=presentList.filter(p=>p.cat==='BC');
+
+  // EMISORA: Quino prioritario; si no, cualquiera (penaliz. no aplica a Quino)
+  if(emPool.length>0){emName=emPool[0].name;}
+  else{
+    const cands=[...bbPool,...bcPool];
+    if(cands.length>0){
+      // menor uso histórico en em, penalizando a quien hizo emisora la última guardia
+      const best=cands.slice().sort((a,b)=>{
+        const pa=a.em+(lastPos[a.name]==='em'?1000:0);
+        const pb=b.em+(lastPos[b.name]==='em'?1000:0);
+        return pa-pb;
+      })[0];
+      emName=best.name;
+      warnings.push('⚠ QUINO no está — '+best.name+' cubre la emisora');
+      bbPool=bbPool.filter(p=>p!==best);
+      bcPool=bcPool.filter(p=>p!==best);
+    }
+  }
+
+  // Cuántos puestos podemos cubrir con personal del turno
+  const totalPeople=bbPool.length+bcPool.length;
+  const slotsToFill=POS_ORDER.slice(0,totalPeople);
+
+  // Asignación de arriba a abajo, eligiendo para cada puesto a la persona válida
+  // con menor uso en ese puesto, penalizando el puesto de la guardia anterior,
+  // y sin repetir persona ya asignada.
+  const used=new Set();
+  const assignedNames=new Set(); // para no repetir persona
+
+  slotsToFill.forEach(pos=>{
+    const slot=pos.toLowerCase();
+    const pcat=POS_CAT[pos];
+    // candidatos válidos para el puesto
+    let cands;
+    if(pcat==='BC'){cands=bcPool.filter(p=>!assignedNames.has(p.name));}
+    else{cands=[...bbPool,...bcPool].filter(p=>!assignedNames.has(p.name));}
+    if(cands.length===0){result[pos]=null;return;}
+    // ordenar por: uso en el puesto + penalización si lo hizo la guardia anterior
+    const sorted=cands.slice().sort((a,b)=>{
+      const pa=a[slot]+(lastPos[a.name]===slot?1000:0);
+      const pb=b[slot]+(lastPos[b.name]===slot?1000:0);
+      if(pa!==pb)return pa-pb;
+      // desempate: menor uso total
+      const ta=SLOTS.reduce((s,k)=>s+a[k],0);
+      const tb=SLOTS.reduce((s,k)=>s+b[k],0);
+      return ta-tb;
+    });
+    const best=sorted[0];
+    result[pos]=best;
+    assignedNames.add(best.name);
+  });
+
+  return {emName,result,warnings};
+}
+
+function badge(cat){return '<span class="badge '+cat.toLowerCase()+'">'+CLABEL[cat]+'</span>';}
+function todayStr(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();}
+
+function renderPersonal(){
+  const pers=computePersonal();
+  const tb=document.getElementById('pers-body');tb.innerHTML='';
+  pers.forEach(p=>{
+    if(present[p.id]===undefined)present[p.id]=true;
+    const here=present[p.id];
+    const tr=document.createElement('tr');
+    tr.className='pers-row'+(here?'':' absent');
+    tr.innerHTML='<td><div class="strip '+p.cat.toLowerCase()+'"></div></td>'+
+      '<td class="nm">'+p.name+'</td>'+
+      '<td class="ct">'+badge(p.cat)+'</td>'+
+      '<td class="pl">'+p.placa+'</td>'+
+      '<td class="tg-cell"><div class="toggle-wrap" data-id="'+p.id+'"><div class="toggle '+(here?'on':'')+'"></div><span class="tg-lbl '+(here?'si':'no')+'">'+(here?'SÍ':'NO')+'</span></div></td>';
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll('.toggle-wrap').forEach(el=>{
+    el.addEventListener('click',()=>{const id=+el.dataset.id;present[id]=!present[id];renderPersonal();});
+  });
+}
+
+function renderAsg(){
+  if(!assignment){document.getElementById('card-asg').style.display='none';return;}
+  const pers=computePersonal();
+  const presentNames=pers.filter(p=>present[p.id]).map(p=>p.name);
+  document.getElementById('warns').innerHTML=assignment.warnings.map(w=>'<div class="warn">'+w+'</div>').join('');
+  const grid=document.getElementById('asg-grid');grid.innerHTML='';
+
+  const rows=[{pos:'EMISORA',cat:'EM',desc:'Centralita / Emisora',auto:assignment.emName||'',slot:'em'}];
+  POS_ORDER.forEach(pos=>rows.push({pos,cat:POS_CAT[pos],desc:POS_DESC[pos],auto:(assignment.result[pos]?assignment.result[pos].name:''),slot:pos.toLowerCase()}));
+
+  rows.forEach(({pos,cat,desc,auto,slot})=>{
+    const man=manuals[pos]||'';
+    let eff=man||auto;
+    // Auto-EXTERNO* para puestos del turno sin cubrir (no para EMISORA)
+    if(!man&&!auto&&pos!=='EMISORA')eff='EXTERNO*';
+    const isExt=eff==='EXTERNO*';
+    const p=isExt?null:pers.find(x=>x.name===eff);
+    const pct=p?(pctAt(p,slot)*100).toFixed(1)+'%':null;
+    const veces=p?p[slot]:0;
+    const cls=man?'manual':(isExt?'ext':(eff?'':'empty'));
+    const disp=isExt?'Externo (otro turno)':(eff||'— vacante —');
+
+    let opts='<option value="">Auto: '+(auto||'externo')+'</option><option disabled>──────────</option>';
+    presentNames.forEach(n=>{opts+='<option value="'+n+'"'+(n===man?' selected':'')+'>'+n+'</option>';});
+    opts+='<option value="EXTERNO*"'+(man==='EXTERNO*'?' selected':'')+'>+ Externo (otro turno)</option>';
+    opts+='<option value="__VACANTE__"'+(man==='__VACANTE__'?' selected':'')+'>— dejar vacante —</option>';
+
+    const row=document.createElement('div');row.className='arow';
+    let pctHtml='';
+    if(pct&&!isExt&&!(man==='__VACANTE__'))pctHtml='<span class="pct">'+veces+' '+(veces===1?'vez':'veces')+' · '+pct+' histórico en '+pos+'</span>';
+    const dispFinal=(man==='__VACANTE__')?'— vacante —':disp;
+    const clsFinal=(man==='__VACANTE__')?'empty':cls;
+    row.innerHTML='<div class="apos '+cat.toLowerCase()+'">'+pos+'</div>'+
+      '<div class="adesc"><span class="lbl">'+desc+'</span><span class="who '+clsFinal+'">'+dispFinal+'</span>'+pctHtml+'</div>'+
+      '<div class="aman"><select data-pos="'+pos+'" class="'+(man?'has':'')+'">'+opts+'</select></div>';
+    grid.appendChild(row);
+  });
+  grid.querySelectorAll('select').forEach(s=>{
+    s.addEventListener('change',e=>{manuals[e.target.dataset.pos]=e.target.value;renderAsg();});
+  });
+  document.getElementById('card-asg').style.display='block';
+}
+
+function effectiveName(pos,auto){
+  const man=manuals[pos]||'';
+  if(man==='__VACANTE__')return '';
+  let eff=man||auto;
+  if(!man&&!auto&&pos!=='EMISORA')eff='EXTERNO*';
+  return eff;
+}
+
+function renderStats(){
+  const pers=computePersonal();
+  const sL=['EM','BC1','BC2','BC3','BB1','BB2','BB3','BB4','BB5'];
+  const sC=['#1a4a2e','#1a2e4a','#1a2e4a','#1a2e4a','#1e5fa8','#1e5fa8','#1e5fa8','#1e5fa8','#1e5fa8'];
+  const sB=['#d4edda','#cfe0f5','#cfe0f5','#cfe0f5','#ddeeff','#ddeeff','#ddeeff','#ddeeff','#ddeeff'];
+  let h='<thead><tr><th rowspan="2" style="background:#1a2e4a;text-align:left;padding-left:10px">Nombre</th><th rowspan="2" style="background:#1a2e4a">Cat.</th><th colspan="9" style="background:#1e5fa8">Veces en cada puesto</th><th rowspan="2" style="background:#1a2e4a">Tot</th><th colspan="9" style="background:#2a2a2a">% en cada puesto</th></tr><tr>';
+  sL.forEach((l,i)=>h+='<th style="background:'+sC[i]+'">'+l+'</th>');
+  sL.forEach((l,i)=>h+='<th style="background:'+sC[i]+'">'+l+'</th>');
+  h+='</tr></thead><tbody>';
+  pers.forEach(p=>{
+    let tot=0;SLOTS.forEach(k=>tot+=p[k]);
+    const vals=SLOTS.map(k=>p[k]);
+    const pcts=SLOTS.map(k=>tot>0?p[k]/tot:0);
+    h+='<tr><td class="nm-s" style="background:'+CL[p.cat]+'">'+p.name+'</td><td>'+badge(p.cat)+'</td>';
+    vals.forEach((v,i)=>h+='<td style="background:'+sB[i]+';font-weight:'+(v>0?700:400)+';color:'+(v>0?sC[i]:'#ccc')+'">'+v+'</td>');
+    h+='<td style="background:#d0e8ff;font-weight:700">'+tot+'</td>';
+    pcts.forEach((v,i)=>{
+      let cell;
+      if(v===0)cell='<span class="pz">—</span>';
+      else{const cl=v>=.25?'ph':v>=.10?'pm':'pl';cell='<span class="pct-b '+cl+'">'+(v*100).toFixed(1)+'%</span>';}
+      h+='<td style="background:'+sB[i]+'">'+cell+'</td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody>';
+  document.getElementById('stab').innerHTML=h;
+}
+
+function renderHist(){
+  const tbl=document.getElementById('htab');
+  document.getElementById('hcount').textContent=historial.length;
+  document.getElementById('hempty').style.display=historial.length===0?'block':'none';
+  if(historial.length===0){tbl.innerHTML='';return;}
+  const posAll=['em','bc1','bb1','bb2','bb3','bc2','bb4','bc3','bb5'];
+  const posLbl=['EMISORA','BC1','BB1','BB2','BB3','BC2','BB4','BC3','BB5'];
+  const posCat=['em','bc','bb','bb','bb','bc','bb','bc','bb'];
+  const bg={em:'#1a4a2e',bc:'#1a2e4a',bb:'#1e5fa8'};
+  let h='<thead><tr><th style="background:#1a2e4a">Fecha</th><th style="background:#1a2e4a">Nº</th>';
+  posLbl.forEach((l,i)=>h+='<th style="background:'+bg[posCat[i]]+'">'+l+'</th>');
+  h+='<th style="background:#1a2e4a"></th></tr></thead><tbody>';
+  const sorted=historial.slice().sort((a,b)=>(a.g||0)-(b.g||0));
+  sorted.forEach(hh=>{
+    const realIdx=historial.indexOf(hh);
+    h+='<tr><td class="hdate">'+hh.fecha+'</td><td>'+hh.g+'</td>';
+    posAll.forEach((k,i)=>{
+      const v=hh[k]||'';const ext=v.endsWith('*');
+      const cls=!v?'c-empty':ext?'c-ext':'c-'+posCat[i];
+      h+='<td class="'+cls+'">'+(v||'—')+'</td>';
+    });
+    h+='<td><button class="del-btn" data-idx="'+realIdx+'">×</button></td></tr>';
+  });
+  h+='</tbody>';tbl.innerHTML=h;
+  tbl.querySelectorAll('.del-btn').forEach(b=>{
+    b.addEventListener('click',()=>{const i=+b.dataset.idx;if(confirm('¿Eliminar la guardia del '+historial[i].fecha+'?')){historial.splice(i,1);save();renderAll();}});
+  });
+}
+
+function renderAll(){renderPersonal();renderStats();renderHist();document.getElementById('hsub').textContent='Servicio de Bomberos · '+historial.length+' guardias';}
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('p-'+t.dataset.tab).classList.add('active');
+  });
+});
+
+document.getElementById('btn-calc').addEventListener('click',()=>{
+  const pers=computePersonal();
+  assignment=calcAssign(pers.filter(p=>present[p.id]));
+  manuals={};
+  renderAsg();
+  setTimeout(()=>document.getElementById('card-asg').scrollIntoView({behavior:'smooth',block:'nearest'}),60);
+});
+
+document.getElementById('btn-save').addEventListener('click',()=>{
+  if(!assignment)return;
+  const fecha=document.getElementById('fecha').value||todayStr();
+  const maxG=historial.length>0?Math.max(...historial.map(h=>h.g||0)):0;
+  const entry={fecha,g:maxG+1,em:effectiveName('EMISORA',assignment.emName||'')};
+  POS_ORDER.forEach(pos=>{entry[pos.toLowerCase()]=effectiveName(pos,assignment.result[pos]?assignment.result[pos].name:'');});
+  historial.push(entry);
+  save();
+  assignment=null;manuals={};
+  renderAll();renderAsg();
+  toast('✅ Guardia guardada — historial actualizado','save');
+});
+
+document.getElementById('btn-wapp').addEventListener('click',async()=>{
+  if(!assignment)return;
+  const pers=computePersonal();
+  const fecha=document.getElementById('fecha').value||todayStr();
+  const L=[];L.push('🚒 *DOTACIÓN TURNO 1*');L.push('📅 '+fecha);L.push('');
+  const icons={EM:'📡',BC:'🚓',BB:'👨‍🚒'};
+  // Emisora
+  const emEff=effectiveName('EMISORA',assignment.emName||'');
+  const emExt=emEff==='EXTERNO*';
+  const emP=emExt?null:pers.find(x=>x.name===emEff);
+  if(emEff){const pt=emP?(' _('+(pctAt(emP,'em')*100).toFixed(1)+'%)_'):'';L.push('📡 *EMISORA:* '+(emExt?'Externo (otro turno)':emEff)+pt);}
+  else L.push('📡 *EMISORA:* _— vacante —_');
+  L.push('');
+  POS_ORDER.forEach(pos=>{
+    const cat=POS_CAT[pos];const slot=pos.toLowerCase();const ic=cat==='BC'?'🚓':'👨‍🚒';
+    const eff=effectiveName(pos,assignment.result[pos]?assignment.result[pos].name:'');
+    if(eff){
+      const ext=eff==='EXTERNO*';
+      let pt='';
+      if(!ext){const p=pers.find(x=>x.name===eff);if(p)pt=' _('+(pctAt(p,slot)*100).toFixed(1)+'%)_';}
+      L.push(ic+' *'+pos+':* '+(ext?'Externo (otro turno)':eff)+pt);
+    }else L.push(ic+' *'+pos+':* _— vacante —_');
+  });
+  const text=L.join('\n');
+  let ok=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);ok=true;}}catch(e){}
+  if(!ok){try{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);ok=document.execCommand('copy');document.body.removeChild(ta);}catch(e){}}
+  if(ok)toast('📋 Dotación copiada — pégala en WhatsApp','green');
+  else prompt('Copia el texto:',text);
+});
+
+document.getElementById('btn-reset').addEventListener('click',()=>{
+  if(confirm('¿Restaurar el historial al estado inicial? Se perderán las guardias añadidas en este dispositivo.')){
+    historial=JSON.parse(JSON.stringify(HISTORIAL_INIT));save();renderAll();
+  }
+});
+
+function toast(msg,kind){const t=document.createElement('div');t.className='toast '+(kind||'green');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3800);}
+
+document.getElementById('fecha').value=todayStr();
+renderAll();
+</script>
+</body>
+</html>
