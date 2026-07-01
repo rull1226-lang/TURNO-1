@@ -155,6 +155,16 @@
 
 <div class="page" id="p-hist">
   <div class="card">
+    <div class="card-hdr">💾 Copia de seguridad</div>
+    <div class="btns-row" style="padding-top:14px">
+      <button class="btn" id="btn-export" style="flex:1 1 auto;min-width:150px;background:linear-gradient(135deg,#1e5fa8,#2878c8);color:#fff;box-shadow:0 4px 16px rgba(30,95,180,.3);font-size:13px;padding:14px">⬇ Exportar copia</button>
+      <label class="btn" id="btn-import-lbl" style="flex:1 1 auto;min-width:150px;background:linear-gradient(135deg,#b85c00,#d47a1f);color:#fff;box-shadow:0 4px 16px rgba(184,92,0,.3);font-size:13px;padding:14px;text-align:center;cursor:pointer">⬆ Importar copia
+        <input type="file" id="file-import" accept=".json,application/json" style="display:none">
+      </label>
+    </div>
+    <div class="foot-tip">Exporta de vez en cuando (por ejemplo, antes de un cambio de personal) para tener siempre un archivo de respaldo del historial completo. Si algún día se borran los datos del navegador, podrás restaurarlo con "Importar copia".</div>
+  </div>
+  <div class="card">
     <div class="card-hdr"><span>🗂 Historial (<span id="hcount">0</span> guardias)</span></div>
     <div class="scroll"><table class="htab" id="htab"></table></div>
     <div class="empty-msg" id="hempty" style="display:none">No hay guardias guardadas</div>
@@ -177,8 +187,8 @@ const PERSONAL_BASE=[
   {id:5,name:'AGUS',cat:'BC',placa:1205},
   {id:6,name:'LUISPA',cat:'BC',placa:1209},
   {id:7,name:'HECTOR',cat:'BC',placa:1275},
-  {id:8,name:'DANI F.',cat:'BC',placa:1977},
-  {id:9,name:'CARLOS',cat:'BC',placa:'BC'},
+  {id:8,name:'DANIEL D.',cat:'BC',placa:1950},
+  {id:9,name:'MIGUEL',cat:'BC',placa:1932},
 ];
 
 const HISTORIAL_INIT=[
@@ -497,6 +507,44 @@ document.getElementById('btn-reset').addEventListener('click',()=>{
   if(confirm('¿Restaurar el historial al estado inicial? Se perderán las guardias añadidas en este dispositivo.')){
     historial=JSON.parse(JSON.stringify(HISTORIAL_INIT));save();renderAll();
   }
+});
+
+document.getElementById('btn-export').addEventListener('click',()=>{
+  const json=JSON.stringify(historial,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const today=new Date();
+  const stamp=String(today.getDate()).padStart(2,'0')+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+today.getFullYear();
+  a.href=url;
+  a.download='turno1_backup_'+stamp+'.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),200);
+  toast('⬇ Copia de seguridad descargada','save');
+});
+
+document.getElementById('file-import').addEventListener('change',(e)=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=(ev)=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!Array.isArray(data))throw new Error('formato');
+      const valid=data.every(h=>h.fecha&&typeof h.g!=='undefined');
+      if(!valid)throw new Error('formato');
+      if(confirm('¿Cargar '+data.length+' guardias? Esto reemplazará el historial actual de este dispositivo.')){
+        historial=data;save();renderAll();
+        toast('✅ Importadas '+data.length+' guardias','save');
+      }
+    }catch(err){
+      toast('❌ El archivo no es una copia de seguridad válida','green');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value='';
 });
 
 function toast(msg,kind){const t=document.createElement('div');t.className='toast '+(kind||'green');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3800);}
